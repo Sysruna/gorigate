@@ -5,6 +5,7 @@ COPY Cargo.toml ./
 COPY crates ./crates
 COPY src ./src
 COPY tests ./tests
+COPY llms.txt ./
 RUN cargo build --release --bin gorigate
 
 FROM debian:bookworm-slim
