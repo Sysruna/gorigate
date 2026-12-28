@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+[workspace]
+resolver = "2"
+members = [
+    "crates/gorigate-sensor",
+    "crates/gorigate-bus",
+    "crates/gorigate-graph",
+    "crates/gorigate-judge",
+    "crates/gorigate-hold",
+]
+
+[workspace.package]
+version = "0.2.2"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/Sysruna/gorigate"
+homepage = "https://www.sysruna.com/oss/gorigate"
+authors = ["Sysruna Maintainers <space@sysruna.com>"]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[package]
+name = "gorigate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar for AI agents."
+
+[dependencies]
+gorigate-sensor = { path = "crates/gorigate-sensor" }
+gorigate-bus = { path = "crates/gorigate-bus" }
+gorigate-graph = { path = "crates/gorigate-graph" }
+gorigate-judge = { path = "crates/gorigate-judge" }
+gorigate-hold = { path = "crates/gorigate-hold" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[[bin]]
+name = "gorigate"
+path = "src/main.rs"

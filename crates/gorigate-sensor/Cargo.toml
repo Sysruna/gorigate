@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "gorigate-sensor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "eBPF bpf_ringbuf sensor interface, LSM hooks, and monotonic cross-lineage chain_id provenance propagation (65MB RSS target)."
+
+[dependencies]
+serde.workspace = true

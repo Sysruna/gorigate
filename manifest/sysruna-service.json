@@ -1,0 +1,31 @@
+{
+  "name": "gorigate",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/gorigate@0.2.2",
+  "version": "0.2.2",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "security",
+  "repository": "https://github.com/Sysruna/gorigate",
+  "homepage": "https://www.sysruna.com/oss/gorigate",
+  "license": "Apache-2.0",
+  "summary": "Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar (195MB RSS budget, Fast-Path <=2ms, OWASP ACS Fail-Closed, CaMeL/Fuser Judge, CRIU checkpoint_only).",
+  "interfaces": [
+    "http",
+    "mcp"
+  ],
+  "healthPath": "/health",
+  "readyPath": "/ready",
+  "mcpEndpoint": "/mcp",
+  "authModes": [
+    "bearer",
+    "none"
+  ],
+  "mcpTools": [
+    "gorigate_status",
+    "gorigate_evaluate_fast",
+    "gorigate_trace_chain",
+    "gorigate_judge_async",
+    "gorigate_isolate_hold"
+  ]
+}

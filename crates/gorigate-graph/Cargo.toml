@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "gorigate-graph"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Stateless MCP 2026-07-28 L7 header gate, OWASP ACS v0.1 fail-closed guardian, ATR pre-filter, and SQLite WAL provenance graph store (45MB RSS target)."
+
+[dependencies]
+gorigate-sensor = { path = "../gorigate-sensor" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

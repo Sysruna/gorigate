@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+services:
+  gorigate:
+    build: .
+    container_name: gorigate
+    restart: unless-stopped
+    environment:
+      - GORIGATE_HOST=0.0.0.0
+      - GORIGATE_PORT=8800
+      - GORIGATE_AUTONOMY=L0
+      - GORIGATE_API_TOKEN=${GORIGATE_API_TOKEN:-}
+    ports:
+      - "127.0.0.1:8800:8800"
+    pids_limit: 64
+    mem_limit: 195m
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/gorigate", "healthcheck", "--url", "http://127.0.0.1:8800/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3

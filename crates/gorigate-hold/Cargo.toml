@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "gorigate-hold"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Non-destructive forensic isolation daemon: OOB WireGuard allowlist, nftables/tc-bpf, docker pause, CRIU checkpoint_only, L0-L3 circuit breaker, and CACAO v2.0/OpenC2 (20MB RSS target)."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

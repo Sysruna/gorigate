@@ -1,0 +1,33 @@
+# gorigate
+
+> Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar for AI agents (Rust 5-crate workspace, ~195 MB RSS budget, Apache-2.0).
+
+## Key Facts
+- Repository: https://github.com/Sysruna/gorigate
+- Homepage: https://www.sysruna.com/oss/gorigate
+- Version / Contracts: `0.2.2` (`schemas/contracts/contracts.lock.json`)
+- Protocols: Stateless MCP `2026-07-28`, OWASP ACS `v0.1` (Fail-Closed override), OCSF `v1.8.0`, OTel GenAI `v1.42.0` (dual-emission, opt-in content default `false`), OASIS CACAO `v2.0` + OpenC2, A2A `v1.0` task-scoped delegation
+- Default Autonomy: `L0` (`dry_run: true`)
+- Checkpoint Policy: `checkpoint_only` (prod restore rejected)
+
+## Workspace Crates
+- `crates/gorigate-sensor` (65 MB): eBPF `bpf_ringbuf`, Recap LSM hooks, monotonic AgentLoupe `ChainId`
+- `crates/gorigate-bus` (35 MB): NATS JetStream / Redis Streams / Kafka tiers, OCSF 2004, OTel GenAI dual-emit
+- `crates/gorigate-graph` (45 MB): MCP L7 header gate, OWASP ACS Fail-Closed guardian, ATR pre-filter, SQLite WAL DDL
+- `crates/gorigate-judge` (30 MB): CaMeL separation, heterogeneous LLM-as-a-Fuser (`ECE < 7%`), 5 memory governance primitives
+- `crates/gorigate-hold` (20 MB): OOB WireGuard self-lockout guard, `docker pause`, CRIU `checkpoint_only`, L0-L3 circuit breaker, CACAO v2.0
+
+## Endpoints
+- `GET /health`, `/healthz`, `/ready`, `/readyz`
+- `GET /.well-known/sysruna-service.json`, `/.well-known/oauth-protected-resource`
+- `POST /mcp` (`server/discover`, `tools/list`, `tools/call`)
+- `POST /v1/guardian/evaluate`
+- `POST /v1/provenance/events`, `GET /v1/provenance/chains/<chain_id>`
+- `POST /v1/judge/evaluate`
+- `POST /v1/hold/isolate`, `GET /v1/hold/status`
+
+## Docs
+- [README.md](https://raw.githubusercontent.com/Sysruna/gorigate/main/README.md)
+- [ARCHITECTURE.md](https://raw.githubusercontent.com/Sysruna/gorigate/main/ARCHITECTURE.md)
+- [docs/SPEC.md](https://raw.githubusercontent.com/Sysruna/gorigate/main/docs/SPEC.md)
+- [manifest/sysruna-service.json](https://raw.githubusercontent.com/Sysruna/gorigate/main/manifest/sysruna-service.json)
