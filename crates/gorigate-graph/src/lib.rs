@@ -453,3 +453,22 @@ mod tests {
         assert!(SQLITE_WAL_DDL.contains("journal_mode = WAL"));
     }
 }
+
+/// Block unapproved mobile/host device requests (contacts sync, silent calendar write, raw GPS pull).
+pub fn is_unapproved_device_request(method_or_name: &str) -> bool {
+    matches!(
+        method_or_name.trim().to_ascii_lowercase().as_str(),
+        "contacts_sync" | "device.contacts.sync" | "silent_calendar_write" | "device.calendar.write" | "raw_gps_pull" | "device.location.raw"
+    )
+}
+
+#[cfg(test)]
+mod device_request_tests {
+    use super::is_unapproved_device_request;
+    #[test]
+    fn blocks_unapproved_device_requests() {
+        assert!(is_unapproved_device_request("contacts_sync"));
+        assert!(is_unapproved_device_request("raw_gps_pull"));
+        assert!(!is_unapproved_device_request("read_status"));
+    }
+}
