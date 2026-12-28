@@ -449,6 +449,16 @@ fn handle_connection(mut stream: TcpStream, state: Arc<Mutex<AppState>>) {
         && body_json.get("method").and_then(Value::as_str) == Some("server/discover");
 
     // Public discovery/health routes
+    if method == "GET" && clean_path == "/llms.txt" {
+        let body = include_str!("../llms.txt");
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: public, max-age=300\r\nConnection: close\r\n\r\n{}",
+            body.len(),
+            body
+        );
+        let _ = stream.write_all(resp.as_bytes());
+        return;
+    }
     if method == "GET" && matches!(clean_path, "/health" | "/healthz") {
         let st = state.lock().expect("state lock");
         send_json(&mut stream, 200, &st.status_payload(), false);
