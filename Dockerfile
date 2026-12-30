@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-FROM rust:1.85-slim AS builder
+FROM rust:1.100-slim AS builder
 WORKDIR /build
 COPY Cargo.toml ./
 COPY crates ./crates
