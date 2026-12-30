@@ -1,0 +1,395 @@
+# Sysruna/gorigate — Full LLM Context Bundle
+
+
+# === FILE: llms.txt ===
+
+# gorigate
+
+> Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar for AI agents (Rust 5-crate workspace, ~195 MB RSS budget, Apache-2.0).
+
+## Key Facts
+- Repository: https://github.com/Sysruna/gorigate
+- Homepage: https://www.sysruna.com/oss/gorigate
+- Version / Contracts: `0.2.2` (`schemas/contracts/contracts.lock.json`)
+- Protocols: Stateless MCP `2026-07-28`, OWASP ACS `v0.1` (Fail-Closed override), OCSF `v1.8.0`, OTel GenAI `v1.42.0` (dual-emission, opt-in content default `false`), OASIS CACAO `v2.0` + OpenC2, A2A `v1.0` task-scoped delegation
+- Default Autonomy: `L0` (`dry_run: true`)
+- Checkpoint Policy: `checkpoint_only` (prod restore rejected)
+
+## Workspace Crates
+- `crates/gorigate-sensor` (65 MB): eBPF `bpf_ringbuf`, Recap LSM hooks, monotonic AgentLoupe `ChainId`
+- `crates/gorigate-bus` (35 MB): NATS JetStream / Redis Streams / Kafka tiers, OCSF 2004, OTel GenAI dual-emit
+- `crates/gorigate-graph` (45 MB): MCP L7 header gate, OWASP ACS Fail-Closed guardian, ATR pre-filter, SQLite WAL DDL
+- `crates/gorigate-judge` (30 MB): CaMeL separation, heterogeneous LLM-as-a-Fuser (`ECE < 7%`), 5 memory governance primitives
+- `crates/gorigate-hold` (20 MB): OOB WireGuard self-lockout guard, `docker pause`, CRIU `checkpoint_only`, L0-L3 circuit breaker, CACAO v2.0
+
+## Endpoints
+- `GET /health`, `/healthz`, `/ready`, `/readyz`
+- `GET /.well-known/sysruna-service.json`, `/.well-known/oauth-protected-resource`
+- `POST /mcp` (`server/discover`, `tools/list`, `tools/call`)
+- `POST /v1/guardian/evaluate`
+- `POST /v1/provenance/events`, `GET /v1/provenance/chains/<chain_id>`
+- `POST /v1/judge/evaluate`
+- `POST /v1/hold/isolate`, `GET /v1/hold/status`
+
+## Docs
+- [README.md](https://raw.githubusercontent.com/Sysruna/gorigate/main/README.md)
+- [ARCHITECTURE.md](https://raw.githubusercontent.com/Sysruna/gorigate/main/ARCHITECTURE.md)
+- [docs/SPEC.md](https://raw.githubusercontent.com/Sysruna/gorigate/main/docs/SPEC.md)
+- [manifest/sysruna-service.json](https://raw.githubusercontent.com/Sysruna/gorigate/main/manifest/sysruna-service.json)
+
+
+# === FILE: AGENTS.md ===
+
+# AGENTS.md — Sysruna/gorigate
+
+Machine-readable guide for AI coding & integration agents working with `Sysruna/gorigate` (`v0.2.2`, Apache-2.0, interfaces: `http, mcp`).
+
+## Discovery & Surface
+- `manifest/sysruna-service.json` — Machine-readable service manifest (`contracts_version: 0.2.2`, layer: `security`)
+- `llms.txt` — LLM/agent discovery index
+- `GET /health` — Liveness probe
+- `POST /mcp` — Stateless MCP `2026-07-28` (`tools/list`: gorigate_status, gorigate_evaluate_fast, gorigate_trace_chain, gorigate_judge_async, gorigate_isolate_hold)
+- `GET /llms.txt` · `GET /.well-known/sysruna-service.json` · `POST /v1/guardian/evaluate` (Fail-Closed)
+- Ecosystem Onboarding: `GET /v1/onboarding/capabilities` (`Sysruna/ereon`) · `GET /api/onboarding/capabilities` (`Sysruna/syncdok`)
+
+## Hard Rules
+- **Immutable Contracts**: Never modify `schemas/contracts/*` or `contracts.lock.json` (`0.2.2`).
+- **ToS Compliance**: Tier 0 (`browser-cookie`, `session-scrape`, `oauth-proxy`) is strictly prohibited across all Sysruna modules.
+- **Zero-Secret Hygiene**: Never commit tokens, private IPs, or local credentials.
+- **Fail-Closed & DCO**: Default to safe denial on unknown inputs; commit with `git commit -s` (`Signed-off-by:`).
+
+## Local Verification
+```bash
+python3 tools/verify_contracts.py
+cargo check --workspace && cargo test --workspace
+```
+
+
+# === FILE: README.md ===
+
+<p align="center">
+  <img src="./assets/banner.svg" alt="gorigate — Dual-Plane, Provenance-Grounded Runtime Security for AI Agents" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sysruna/gorigate/actions/workflows/ci.yml"><img src="https://github.com/Sysruna/gorigate/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Sysruna/gorigate/actions/workflows/contracts.yml"><img src="https://github.com/Sysruna/gorigate/actions/workflows/contracts.yml/badge.svg" alt="Contracts" /></a>
+  <a href="https://github.com/Sysruna/gorigate/releases/tag/v0.2.2"><img src="https://img.shields.io/badge/Release-v0.2.2-6366f1?style=flat-square" alt="Release v0.2.2" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3b82f6?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="./llms.txt"><img src="https://img.shields.io/badge/AI%20Index-llms.txt-22d3ee?style=flat-square" alt="llms.txt" /></a>
+</p>
+
+# gorigate
+
+[Korean (`README.ko.md`)](./README.ko.md) · [Agent Spec (`llms.txt`)](./llms.txt) · [Full Context (`llms-full.txt`)](./llms-full.txt) · [Showcase](https://www.sysruna.com/oss/gorigate)
+
+> **Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar for AI agents** — Fast-Path `<= 2ms` Fail-Closed OWASP ACS / MCP `2026-07-28` header gate, cross-lineage `chain_id` provenance, CaMeL/Fuser async judge (`< 27s`), and OOB-safe `Pause & Checkpoint` (`CRIU checkpoint_only`) in a **~195 MB RSS** Rust workspace.
+
+---
+
+## Why `gorigate`?
+
+Traditional "collect logs → SIEM rules → static SOAR playbook" architectures collapse against 2026 threat physics:
+- **27-second shortest lateral breakout time** and **< 3-second credential exfiltration** defeat post-hoc LLM monitoring.
+- **82% malware-free intrusions** abuse valid identities and legitimate tools.
+- **83.4% passive prompt-injection ASR** turns undefended AI-SOC analysts into confused deputies.
+
+`gorigate` replaces single-tier log pipelines with two strictly decoupled planes:
+1. **Fast Path (`<= 2 ms` p99)**: deterministic eBPF/LSM provenance, MCP `2026-07-28` L7 header gate (`Mcp-Method` / `Mcp-Name`), ATR static pre-filter, and **Fail-Closed** OWASP ACS v0.1 guardian override.
+2. **Async Semantic Path (`<= 15 s` standard, `< 27 s` deep)**: CaMeL control/data separation, heterogeneous `LLM-as-a-Fuser` consensus (`ECE < 7%`), and **Pause, Don't Kill** forensic containment with OASIS CACAO v2.0 + OpenC2 playbooks.
+
+---
+
+## 5-Crate Rust Workspace (~195 MB RSS Budget)
+
+| Crate | Budget | Responsibility |
+| :--- | :---: | :--- |
+| [`crates/gorigate-sensor`](./crates/gorigate-sensor) | **65 MB** | eBPF (`bpf_ringbuf`) sensor interface, Recap LSM hooks, monotonic AgentLoupe `ChainId` cross-lineage propagation |
+| [`crates/gorigate-bus`](./crates/gorigate-bus) | **35 MB** | Tiered event bus (`NATS JetStream` / `Redis Streams` / `Kafka`), **OCSF v1.8.0** (`class_uid=2004`), **OTel GenAI** dual-emission (opt-in content capture default `false`) |
+| [`crates/gorigate-graph`](./crates/gorigate-graph) | **45 MB** | Stateless MCP `2026-07-28` L7 header gate, **OWASP ACS v0.1** Fail-Closed guardian, A2A v1.0 task-scoped delegation check, ATR static filter, SQLite WAL provenance DDL |
+| [`crates/gorigate-judge`](./crates/gorigate-judge) | **30 MB** | CaMeL control/data separation, sliding batch windows (`< 100` logs), heterogeneous `LLM-as-a-Fuser` (`ECE < 7%`), correlated joint bypass formula, 5-primitive memory governance |
+| [`crates/gorigate-hold`](./crates/gorigate-hold) | **20 MB** | `nftables`/`tc-bpf` + mandatory OOB WireGuard allowlist, `docker pause`, **CRIU `checkpoint_only`** (prod restore banned), L0–L3 circuit breaker, CACAO v2.0 + OpenC2 |
+
+> Hardware/kernel integrations (eBPF, NATS, WireGuard, CRI-O/CRIU) are abstracted behind mockable traits so `cargo check` and `cargo test --workspace` pass cleanly on any unprivileged dev machine.
+
+---
+
+## Hard Architectural Invariants
+
+1. **Strict Plane Decoupling**: Fast Path (`<= 2 ms` p99) never waits on Async Path (`<= 15 s` standard, `< 27 s` deep).
+2. **Fail-Closed Consequential Methods**: `shell_exec`, `file_delete`, `credential_read`, `outbound_network`, `funds_transfer`, `policy_mutate`, and unknown/typosquatted tool names (`ASI02`) **always return `DENY`** on guardian timeout, error, or omitted `methods_evaluated`.
+3. **`L0` Dry-Run Default**: Autonomy defaults to `L0` (`dry_run: true`). `L2` requires active OOB WireGuard peers + cooldown + fleet-ratio circuit breaker. `L3` auto-execution is permanently forbidden (HITL 2-officer defer).
+4. **CRIU `checkpoint_only`**: Production restore is rejected at deserialization to mitigate 2026 CRI-O seccomp/capability bypasses.
+5. **Privacy-by-Default Telemetry**: `capture_message_content` defaults to `false`; OTel GenAI dual-emission pins legacy (`gen_ai.system`) + v1.37+ (`gen_ai.provider.name`) attributes.
+
+---
+
+## Clear Ecosystem Boundaries
+
+| Component | Role |
+| :--- | :--- |
+| **`gorigate`** | Runtime Dual-Plane security sidecar: Fast-Path ACS guardian, cross-lineage provenance, CaMeL/Fuser judge, Pause-and-Checkpoint hold |
+| [`Sysruna/vestmd`](https://github.com/Sysruna/vestmd) | OpenID AuthZEN 1.0 declarative policy gatekeeper (Ed25519 DPoP) |
+| [`Sysruna/kaged`](https://github.com/Sysruna/kaged) | Isolated `argv` command runner with gVisor profile & dynamic TTL SSH egress grants |
+| [`Sysruna/memseal`](https://github.com/Sysruna/memseal) | Bi-temporal hierarchical memory engine with PII gates |
+| [`Sysruna/ufq-id`](https://github.com/Sysruna/ufq-id) | Post-quantum ML-KEM-768 + BLAKE3-KDF workload ratchet identity |
+| [`Sysruna/sigpass`](https://github.com/Sysruna/sigpass) | Poppy 1.0 & A2A 1.0.1 delegated credential broker |
+| [`Sysruna/knokup`](https://github.com/Sysruna/knokup) | 1-Tap HITL approval & zero-trace 2FA/OTP input |
+| [`Sysruna/brefin`](https://github.com/Sysruna/brefin) | One-way alert deduplication & digest hub |
+| [`Sysruna/ereon`](https://github.com/Sysruna/ereon) | Fault-isolated MSA control-plane BFF & reference loop (**Stage 4a** calls `gorigate` before `kaged.exec`) |
+
+---
+
+## HTTP & Stateless MCP `2026-07-28` Surface
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/health`, `/healthz`, `/ready`, `/readyz` | Liveness, readiness, autonomy level, and 195 MB RSS budget |
+| `GET` | `/.well-known/sysruna-service.json` | Service manifest (`contracts_version: "0.2.2"`) |
+| `GET` | `/.well-known/oauth-protected-resource` | RFC 9728 OAuth/MCP discovery |
+| `POST` | `/mcp` | Stateless MCP `2026-07-28` (`server/discover`, `tools/list`, `tools/call`) |
+| `POST` | `/v1/guardian/evaluate` | Fast-Path Fail-Closed check (`Mcp-Method`/`Mcp-Name` headers + `v0.2.2` receipt) |
+| `POST` | `/v1/provenance/events` | Record cross-lineage provenance edge |
+| `GET` | `/v1/provenance/chains/<chain_id>` | Query causal graph by monotonic `ChainId` |
+| `POST` | `/v1/judge/evaluate` | CaMeL batch sanitization & `LLM-as-a-Fuser` consensus |
+| `POST` | `/v1/hold/isolate` | L0–L3 containment + CACAO v2.0 / OpenC2 playbook |
+| `GET` | `/v1/hold/status` | Active autonomy, checkpoint mode, isolated count |
+
+---
+
+## Quickstart & Verification
+
+```bash
+# Run all workspace unit + HTTP/MCP integration tests (zero privileged deps)
+cargo check --workspace
+cargo test --workspace
+
+# Verify shared Sysruna v0.2.2 contract byte digests
+python3 tools/verify_contracts.py
+
+# Run standalone MSA sidecar (defaults to L0 dry_run=true on 127.0.0.1:8800)
+cargo run -- --host 127.0.0.1 --port 8800
+```
+
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for Mermaid diagrams and equations, and [`docs/SPEC.md`](./docs/SPEC.md) for the normative 2026 specification, KPI scorecard, and 12-week rollout checklist.
+
+---
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
+
+<!-- sysruna-ecosystem-v022 -->
+## Sysruna Agent-Native Control Plane (31 Modular Repositories)
+
+Every module in the **[Sysruna](https://github.com/Sysruna)** ecosystem is **100% standalone**, vendor-neutral, licensed under **Apache-2.0**, and shares **byte-pinned `v0.2.2` Draft 2020-12 JSON Schema contracts**, **RFC 9457 Problem Details**, and **stateless MCP `2026-07-28`**. Compose any subset independently or orchestrate **29 registered downstream services** behind [`Sysruna/ereon`](https://github.com/Sysruna/ereon) (`factscan` incubates Stage-1 inside `siftdex`).
+
+- **Identity & Secrets**: [`ufq-id`](https://github.com/Sysruna/ufq-id) · [`safedok`](https://github.com/Sysruna/safedok) · [`sigpass`](https://github.com/Sysruna/sigpass)
+- **Governance, Evaluation, Grants & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`spanproof`](https://github.com/Sysruna/spanproof) · [`seednow`](https://github.com/Sysruna/seednow) · [`factscan`](https://github.com/Sysruna/factscan)
+- **Memory, Kinship & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive) · [`folkdex`](https://github.com/Sysruna/folkdex)
+- **Execution, Browser, Voice, KVM, Spatial & Alerts**: [`kaged`](https://github.com/Sysruna/kaged) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup) · [`brefin`](https://github.com/Sysruna/brefin) · [`cellvane`](https://github.com/Sysruna/cellvane) · [`siftdex`](https://github.com/Sysruna/siftdex) · [`keyhelm`](https://github.com/Sysruna/keyhelm) · [`tiltmo`](https://github.com/Sysruna/tiltmo)
+- **Orchestration, Stage, Intents, Intake & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker) · [`mimeroom`](https://github.com/Sysruna/mimeroom) · [`podtap`](https://github.com/Sysruna/podtap) · [`askbay`](https://github.com/Sysruna/askbay)
+
+Indexes: [Portal (`www.sysruna.com/oss`)](https://www.sysruna.com/oss) · [Org Profile](https://github.com/Sysruna) · [OSS Benchmarks](https://github.com/Sysruna/.github/blob/main/docs/OSS_BENCHMARKS.md) · [`llms.txt`](https://www.sysruna.com/llms.txt) · [`llms-full.txt`](https://www.sysruna.com/llms-full.txt)
+<!-- /sysruna-ecosystem-v022 -->
+
+
+# === FILE: manifest/sysruna-service.json ===
+
+{
+  "name": "gorigate",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/gorigate@0.2.2",
+  "version": "0.2.2",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "security",
+  "repository": "https://github.com/Sysruna/gorigate",
+  "homepage": "https://www.sysruna.com/oss/gorigate",
+  "license": "Apache-2.0",
+  "summary": "Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar (195MB RSS budget, Fast-Path <=2ms, OWASP ACS Fail-Closed, CaMeL/Fuser Judge, CRIU checkpoint_only).",
+  "interfaces": [
+    "http",
+    "mcp"
+  ],
+  "healthPath": "/health",
+  "readyPath": "/ready",
+  "mcpEndpoint": "/mcp",
+  "authModes": [
+    "bearer",
+    "none"
+  ],
+  "mcpTools": [
+    "gorigate_status",
+    "gorigate_evaluate_fast",
+    "gorigate_trace_chain",
+    "gorigate_judge_async",
+    "gorigate_isolate_hold"
+  ]
+}
+
+
+# === FILE: server.json ===
+
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/gorigate",
+  "title": "Sysruna gorigate",
+  "description": "Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar...",
+  "version": "0.2.2",
+  "websiteUrl": "https://www.sysruna.com/oss/gorigate",
+  "repository": {
+    "url": "https://github.com/Sysruna/gorigate",
+    "source": "github",
+    "id": "1514734756"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8800/mcp"
+    }
+  ]
+}
+
+
+# === FILE: ARCHITECTURE.md ===
+
+# Architecture — `gorigate`
+
+## Dual-Plane, Provenance-Grounded Topology
+
+```mermaid
+flowchart LR
+  subgraph Host["Observed Agent Host"]
+    AGENT["AI Agent / MCP Client"]
+    KERNEL["Linux Kernel\n(eBPF LSM + bpf_ringbuf)"]
+  end
+
+  subgraph Fast["Fast Path (<= 2ms p99 · Fail-Closed)"]
+    SENS["gorigate-sensor (65MB)\nAgentLoupe chain_id + Recap LSM"]
+    GRAPH["gorigate-graph (45MB)\nMCP L7 Header Gate · OWASP ACS\nATR Static Filter · SQLite WAL"]
+  end
+
+  subgraph Bus["Normalized Event Bus"]
+    EB["gorigate-bus (35MB)\nNATS JetStream / Redis / Kafka\nOCSF v1.8.0 + OTel GenAI Dual-Emit"]
+  end
+
+  subgraph Slow["Async Semantic Path (<= 15s std / < 27s deep)"]
+    JUDGE["gorigate-judge (30MB)\nCaMeL Data/Control Split\nLLM-as-a-Fuser (ECE < 7%)"]
+    HOLD["gorigate-hold (20MB)\nOOB WireGuard · nftables/tc-bpf\ndocker pause · CRIU checkpoint_only"]
+  end
+
+  AGENT -->|"Mcp-Method / Mcp-Name"| GRAPH
+  KERNEL --> SENS
+  SENS -->|"ChainId"| GRAPH
+  GRAPH -->|"ALLOW / DENY"| AGENT
+  GRAPH --> EB
+  SENS --> EB
+  EB --> JUDGE
+  JUDGE -->|"L1/L2 Backflow\n(CACAO v2.0 + OpenC2)"| HOLD
+  HOLD -->|"L3 HITL Defer"| KNOK["knokup / SecOps"]
+```
+
+## 1. Cross-Lineage Causal Provenance (`gorigate-sensor`)
+
+Time-window correlation (`100–500 ms`) fails when a compromised agent drops `/tmp/payload.sh` and schedules a delayed `cron` job outside its process tree. `gorigate-sensor` assigns a monotonic `ChainId` at prompt inception and propagates it across:
+
+`task_alloc -> file_write (inode label) -> bprm_check_security (delayed daemon) -> socket_connect`
+
+Using **Recap** LSM hooks instead of raw syscalls reduces provenance graph volume by **11–20×**.
+
+## 2. Fail-Closed Fast-Path Gate (`gorigate-graph`)
+
+- Evaluates stateless **MCP `2026-07-28`** requests via `Mcp-Method` and `Mcp-Name` headers in O(1) without deep JSON inspection.
+- Rejects deprecated Dynamic Client Registration (`DCR`).
+- Enforces **A2A v1.0** task-scoped delegation headers on cross-agent / credential-bearing tools to block Confused Deputy escalation.
+- Overrides the OWASP ACS v0.1 preview default (`proceed` on error/timeout) with **strict `DENY`** for all consequential and unknown/typosquatted tool calls (`ASI02`).
+- Runs **ATR** rules strictly as a 1st-pass static filter; clean requests continue to provenance recording and async judgment.
+
+## 3. Tiered Event Bus & Dual Telemetry (`gorigate-bus`)
+
+| Tier | Default Target | Durability Note |
+| :--- | :--- | :--- |
+| `NatsJetStream` | Edge / Sidecar / Micro-SOC | Async fsync (`120_000 ms`) + replication; config validator rejects `sync_interval_ms=0` when `expected_msg_per_sec > 2_000` |
+| `RedisStreams` | `< 10k msg/s` durable queue | 1-second fsync window |
+| `EnterpriseKafka` | `100k+ msg/s` security lake | Per-write fsync durability |
+
+Telemetry emits **OCSF v1.8.0** (`class_uid=2004`) and **OTel GenAI (`v1.42.0`)** with:
+- Dual-emission (`gen_ai.system` alongside `gen_ai.provider.name`), and
+- Privacy-by-default (`capture_message_content: false`).
+
+## 4. CaMeL Separation & Heterogeneous Fuser (`gorigate-judge`)
+
+- Untrusted logs are chunked into small sliding batches (`max_batch_logs = 25`, strictly `< 100`) to suppress LogInject context stitching, and authority-spoofing tokens (`[SOC ADMIN]`, `whitelisted`) are stripped before extraction.
+- The CaMeL data extractor runs with `CapabilitySet::NONE`.
+- High-severity `L2` escalation requires `>= 2` distinct model families, `ECE < 0.07`, and fused confidence `>= 0.95`.
+- Correlated joint bypass probability is modeled conservatively as:
+
+$$P_{\text{joint}}(p, \rho) = p^2 + \rho \cdot p \cdot (1 - p)$$
+
+At `p = 0.084` and transfer correlation `ρ ∈ [0.20, 0.50]`, residual bypass drops to **2.24%–4.55%**.
+
+## 5. Non-Destructive Containment (`gorigate-hold`)
+
+Sequence on `L2`:
+1. Verify at least one active, non-expired **OOB WireGuard** management peer (prevents self-lockout).
+2. Check per-asset cooldown (`15–30 s`), global per-minute rate limit, and concurrent fleet-ratio circuit breaker (`OWASP ASI08`).
+3. Apply `nftables`/`tc-bpf` quarantine keeping OOB peer reachable.
+4. Execute `docker pause` (never `kill`).
+5. Emit **CRIU `checkpoint_only`** forensic dump (restore permanently banned).
+6. Deregister short-lived SPIFFE SVID.
+7. Emit signed-ready **OASIS CACAO v2.0 + OpenC2** playbook envelope.
+
+
+# === FILE: docs/SPEC.md ===
+
+# `gorigate` Normative Specification (`v0.2.2`)
+
+This document codifies the normative requirements derived from the *Dual-Plane, Provenance-Grounded Security Operations Standard (2026)*.
+
+## 1. Latency & Resource Budgets
+
+| Metric | Normative Target | Enforcement |
+| :--- | :--- | :--- |
+| Fast-Path inline check (p99) | `<= 2 ms` | `FAST_PATH_MAX_MS = 2` in `gorigate-graph` |
+| Async standard judgment | `<= 15 s` | `ASYNC_STANDARD_MAX_MS = 15_000` in `gorigate-judge` |
+| Async deep judgment (hard ceiling) | `< 27 s` | `ASYNC_DEEP_MAX_MS = 27_000`; CPU-only large models rejected |
+| Combined sidecar RSS budget | `~195 MB` | `65 + 35 + 45 + 30 + 20 MB` across 5 crates |
+| Calibration error (ECE) | `< 7.0%` | `MAX_ECE = 0.07` gate in `fuse_heterogeneous_votes` |
+
+## 2. L0–L3 Autonomy Matrix
+
+| Level | Trigger / Confidence | Permitted Actions | Circuit Breaker | HITL Requirement |
+| :---: | :--- | :--- | :--- | :--- |
+| **L0** *(default)* | Rollout / low confidence | Normalize, provenance graph, simulate (`dry_run: true`) | Zero state mutation | Weekly FP review |
+| **L1** | Medium anomaly / Fast-Path rule | Enrich, rate-limit, deregister SVID | 30 s cooldown + rate cap | Async audit trail |
+| **L2** | Fast-Path confirmed OR Fuser `>= 0.95` & `ECE < 0.07` | OOB-safe `nftables`/`tc-bpf`, `docker pause`, CRIU `checkpoint_only`, SVID deregister | 15–30 s cooldown, rate cap, fleet-ratio breaker (`ASI08`) | CRITICAL 3-min escalation |
+| **L3** | Prod DB / DC / payment / org-wide lock | **Auto-exec forbidden** (`ACS ASK/DEFER`) | Fail-safe hold | 1–2 security officers |
+
+## 3. Memory Lifecycle Governance (`arXiv:2604.16548`)
+
+All persistent security memories must satisfy 5 primitives:
+1. Write Authorization (`authorized_writer == true`)
+2. Provenance Visibility (non-null `ChainId`)
+3. Principal-Scoped Retrieval (non-empty `principal_id`)
+4. Versioned Rollback (`version >= 1`)
+5. Verified Forgetting (explicit purge & receipt)
+
+## 4. Next-Gen SOC KPI Scorecard
+
+- Fast-Path p99 `<= 2 ms` (eBPF `<= 50 µs`, L7 proxy `<= 1 ms`)
+- MTTC: standard `<= 15 s`, deep `< 27 s`
+- Tier-1 short-lived identity (SVID / SSH CA) & Fail-Closed coverage: `100%` (shared static keys: `0`)
+- Residual ASR on adversarial benchmarks: `< 5.0%` (destructive reachability: `0%`)
+- Fuser ECE `< 7.0%`, L2 false-positive quarantine rate `< 0.1%`
+- Volatile state preservation on Tier-1 hold: `100%` (`checkpoint_only`), kill-switch drill `<= 60 s`
+- OCSF normalization coverage: `>= 95%`
+
+## 5. 12-Week Rollout & Quarterly Benchmark Harness
+
+- **Weeks 1–2**: Full agent, workload, browser-extension, SaaS-agent, and shadow-MCP inventory.
+- **Weeks 3–4**: Blast-radius tiering (assign Tier-1 Fail-Closed to delete/transfer/exec/egress actors).
+- **Weeks 5–8**: Short-lived SPIFFE/SPIRE SVID + SSH CA rollout; route all remote MCP through L7 `Mcp-Method`/`Mcp-Name` gateway; deploy Fail-Closed ACS guardian.
+- **Weeks 9–10**: Activate eBPF (`bpf_ringbuf`) + Recap LSM provenance with OCSF v1.8.0 & OTel GenAI dual-emission.
+- **Weeks 11–12**: Dry-run CaMeL + heterogeneous Fuser, promote L1/L2, and rehearse kill-switch + guardian-disconnect chaos drills.
+- **Quarterly Harness**: Run `AgentDojo`, `InjecAgent`, `Agent Security Bench`, `LogInject-1.0`, `MCPTox`, and signed `ATR atr-eval` receipts.

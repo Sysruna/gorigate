@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/gorigate",
+  "title": "Sysruna gorigate",
+  "description": "Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar...",
+  "version": "0.2.2",
+  "websiteUrl": "https://www.sysruna.com/oss/gorigate",
+  "repository": {
+    "url": "https://github.com/Sysruna/gorigate",
+    "source": "github",
+    "id": "1514734756"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8800/mcp"
+    }
+  ]
+}

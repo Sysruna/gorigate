@@ -1,5 +1,7 @@
 # Security Policy — `gorigate`
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Sysruna/gorigate/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Sysruna/gorigate)
+
 Open a **private security advisory** on GitHub. Do not disclose vulnerabilities in public issues.
 
 ## Core Security Invariants
